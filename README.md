@@ -1,28 +1,32 @@
-# Pens To Planes Website v4
+# Pens To Planes — website
 
-## Run locally
-```bash
-npm install
-npm run dev
-```
+Static site (`public/`) plus one Vercel function (`api/contact.js`) that emails enquiries through Resend.
+There is no build step and no dependency to install.
 
-## Build
-```bash
-npm run build
-npm run preview
-```
+## Layout
 
-## Important email setup
-There is intentionally NO catch-all `vercel.json`; the previous rewrite could swallow `/api/contact` and return the SPA instead of the Function.
+| Path | What it is |
+| --- | --- |
+| `public/index.html` | The page, including the enquiry form markup |
+| `public/ptp/` | Scene, demos, styles. `contact.css` and `contact.js` are the enquiry form |
+| `api/contact.js` | `POST /api/contact`: validates (name and phone required, email optional), sends the enquiry to the team and, if an email was given, a confirmation to the sender |
+| `vercel.json` | Serves `public/` as-is, sets security headers |
 
-1. In Resend, verify the exact domain `penstoplanes.com`.
-2. Create a Resend API key.
-3. In Vercel Project → Settings → Environment Variables add `RESEND_API_KEY` for Production and Preview.
-4. Redeploy after adding/changing the variable.
-5. Open `https://penstoplanes.com/api/contact`. It must return JSON with `resendConfigured: true`.
-6. Submit the form and inspect Vercel Runtime Logs for `OWNER_EMAIL_SENT`, `VISITOR_EMAIL_SENT`, or the exact Resend error.
+## Ways into the form
 
-The API sends form details to `ripjeet7777@gmail.com` and sends the visitor a confirmation from `team@penstoplanes.com`.
+The fixed "Talk to us" button, a click on the paper plane, the header link, the footer link, and the address `/#talk`.
+Any element with `data-enquire="<name>"` opens it; the name is reported in the team email as where the form was opened from.
 
-## Deployment
-Import this repository into Vercel as a Vite project. Build command: `npm run build`; output: `dist`.
+## Environment variables (Vercel → Project → Settings → Environment Variables)
+
+| Name | Required | Default |
+| --- | --- | --- |
+| `RESEND_API_KEY` | yes | — |
+| `CONTACT_TO` | no | `team@penstoplanes.com` |
+| `CONTACT_FROM` | no | `Pens To Planes <team@penstoplanes.com>` (must be on a domain verified in Resend) |
+| `CONTACT_REPLY_TO` | no | `team@penstoplanes.com` (where replies to the confirmation email go) |
+
+## Spam protection
+
+A hidden field, a minimum time to fill the form, an origin check (only penstoplanes.com and this project's
+Vercel addresses may post), and a limit of 5 enquiries per address per 10 minutes on each running instance.
