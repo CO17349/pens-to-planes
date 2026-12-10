@@ -22,7 +22,7 @@ Any element with `data-enquire="<name>"` opens it; the name is reported in the t
 | Name | Required | Default |
 | --- | --- | --- |
 | `RESEND_API_KEY` | yes | — |
-| `CONTACT_TO` | no | `team@penstoplanes.com` |
+| `CONTACT_TO` | no | `team@penstoplanes.com` (several inboxes: separate with commas) |
 | `CONTACT_FROM` | no | `Pens To Planes <team@penstoplanes.com>` (must be on a domain verified in Resend) |
 | `CONTACT_REPLY_TO` | no | `team@penstoplanes.com` (where replies to the confirmation email go) |
 

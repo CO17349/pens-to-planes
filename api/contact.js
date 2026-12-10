@@ -5,13 +5,13 @@
 
    Environment (Vercel → Project → Settings → Environment Variables):
      RESEND_API_KEY   required
-     CONTACT_TO       optional, default team@penstoplanes.com
+     CONTACT_TO       optional, default team@penstoplanes.com (several inboxes: separate with commas)
      CONTACT_FROM     optional, default "Pens To Planes <team@penstoplanes.com>"  (must be on a domain verified in Resend)
      CONTACT_REPLY_TO optional, default team@penstoplanes.com  (where replies to the confirmation email go) */
 
 const crypto = require('node:crypto');
 
-const TO = process.env.CONTACT_TO || 'team@penstoplanes.com';
+const TO = (process.env.CONTACT_TO || 'team@penstoplanes.com').split(',').map((s) => s.trim()).filter(Boolean);
 const FROM = process.env.CONTACT_FROM || 'Pens To Planes <team@penstoplanes.com>';
 const REPLY_TO = process.env.CONTACT_REPLY_TO || 'team@penstoplanes.com';
 const SITE_HOSTS = /^(?:(?:www\.)?penstoplanes\.com|[a-z0-9-]+\.vercel\.app|localhost|127\.0\.0\.1)$/i;
@@ -93,7 +93,7 @@ function teamEmail(d) {
     + '<p style="margin:24px 0 0;padding-top:14px;border-top:1px solid #E3E0D8;font:13px/1.5 Georgia,\'Times New Roman\',serif;color:#6b6e75">Opened from ' + esc(SOURCE[d.source]) + '. ' + esc(how) + '</p>'
     + '</div></div>';
   const tag = KLASS[d.klass] ? ' (' + KLASS[d.klass] + ')' : '';
-  const mail = { from: FROM, to: [TO], subject: 'New enquiry: ' + d.name + tag, text, html };
+  const mail = { from: FROM, to: TO, subject: 'New enquiry: ' + d.name + tag, text, html };
   if (d.email) mail.reply_to = d.email;
   return mail;
 }
